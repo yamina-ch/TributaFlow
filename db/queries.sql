@@ -1,0 +1,34 @@
+-- Useful queries to practise and to show in an interview. Not run automatically.
+
+-- 1. Total debt per citizen, with today's surcharge.
+SELECT u.FULL_NAME,
+       COUNT(*) AS BILLS,
+       SUM(b.AMOUNT) AS PRINCIPAL,
+       SUM(ROUND(b.AMOUNT * PKG_COLLECTION.SURCHARGE_RATE(b.DUE_DATE, b.ENFORCEMENT_NOTIFIED_ON, SYSDATE), 2)) AS SURCHARGE
+  FROM BILLS b
+  JOIN USERS u ON u.ID = b.CITIZEN_ID
+ WHERE b.STATUS = 'Pending'
+ GROUP BY u.FULL_NAME
+ ORDER BY PRINCIPAL DESC;
+
+-- 2. Bills paid more than once.
+SELECT b.BILL_NUMBER, COUNT(*) AS PAYMENTS, SUM(p.PRINCIPAL + p.SURCHARGE) AS TOTAL_PAID
+  FROM BILLS b
+  JOIN PAYMENTS p ON p.BILL_ID = b.ID
+ GROUP BY b.BILL_NUMBER
+HAVING COUNT(*) > 1;
+
+-- 3. Days between each step of a claim (window function).
+SELECT CLAIM_ID, ACTION, CREATED_AT,
+       ROUND(CAST(CREATED_AT AS DATE)
+           - CAST(LAG(CREATED_AT) OVER (PARTITION BY CLAIM_ID ORDER BY ID) AS DATE), 1) AS DAYS_SINCE_PREVIOUS
+  FROM CLAIM_HISTORY
+ ORDER BY CLAIM_ID, ID;
+
+-- 4. How often do people accept the AI proposal?
+SELECT ENGINE,
+       COUNT(*) AS DECIDED,
+       ROUND(100 * AVG(CASE DECISION WHEN 'Approved' THEN 1 ELSE 0 END), 1) AS ACCEPTED_PERCENT
+  FROM AI_ACTIONS
+ WHERE DECIDED_BY_ID IS NOT NULL
+ GROUP BY ENGINE;

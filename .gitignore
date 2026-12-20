@@ -1,0 +1,10 @@
+bin/
+obj/
+node_modules/
+*.db
+*.db-shm
+*.db-wal
+.env
+.vs/
+.idea/
+src/TributaFlow.Api/wwwroot/

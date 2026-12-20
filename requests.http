@@ -1,0 +1,17 @@
+# Open in VS Code (REST Client) or Visual Studio. Run login first.
+@host = http://localhost:5080
+
+### Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "nora@vallmar.test", "password": "Demo1234!" }
+
+### Claims waiting for work
+GET {{host}}/api/claims?status=Pending
+
+### Take claim 1
+POST {{host}}/api/claims/1/assign
+
+### Ask the assistant
+POST {{host}}/api/claims/1/ai/analyze

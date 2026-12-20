@@ -1,0 +1,37 @@
+services:
+  oracle:
+    image: gvenzl/oracle-free:slim-faststart
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-local_admin_pw}
+      APP_USER: TRIBUTA
+      APP_USER_PASSWORD: ${ORACLE_APP_PASSWORD:-local_app_pw}
+    ports:
+      - "127.0.0.1:1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./db/01_schema.sql:/container-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/02_plsql.sql:/container-entrypoint-initdb.d/02_plsql.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  app:
+    build: .
+    depends_on:
+      oracle:
+        condition: service_healthy
+    environment:
+      Database__Provider: Oracle
+      ConnectionStrings__Default: "User Id=TRIBUTA;Password=${ORACLE_APP_PASSWORD:-local_app_pw};Data Source=oracle:1521/FREEPDB1"
+      Demo__Password: "Demo1234!"
+      Agent__Provider: ${AGENT_PROVIDER:-Rules}
+      Agent__Model: ${AGENT_MODEL:-claude-haiku-5-5}
+      Agent__ApiKey: ${AGENT_API_KEY:-}
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  oracle-data:

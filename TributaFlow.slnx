@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/TributaFlow.Api/TributaFlow.Api.csproj" />
+  <Project Path="tests/TributaFlow.Tests/TributaFlow.Tests.csproj" />
+</Solution>
